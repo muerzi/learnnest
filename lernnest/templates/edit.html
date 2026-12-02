@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block crumb %}<span>›</span><span>Lernpaket bearbeiten</span>{% endblock %}
+{% block layout %}narrow{% endblock %}
+{% block content %}
+<header class="page-head"><p class="eyebrow"><span></span> {{ test.subject }}</p><h1>{{ test.title }}</h1><div class="actions"><span class="pill {{ 'live' if test.published else 'pending' }}">{{ 'Veröffentlicht' if test.published else 'Entwurf' }}</span>{% if unpublished_changes %}<span class="pill pending">Entwurf geändert</span>{% endif %}<a class="button quiet" href="/tests/{{ test.id }}/results">Ergebnisse</a></div></header>
+<section class="panel"><h2>Eckdaten</h2>
+<form method="post">{% include 'csrf.html' %}<fieldset {% if busy %}disabled{% endif %}>{% include 'fields.html' %}<div class="actions"><button class="secondary">Eckdaten speichern</button></div></fieldset></form>
+</section>
+<section class="panel" id="unterlagen">
+<h2>Unterlagen</h2><p>PDF, JPEG, PNG, HEIC, DOCX oder TXT · bis zu 12 Dateien mit je 16 MiB</p>
+{% if not busy %}
+<div class="upload-grid">
+<form method="post" action="/tests/{{ test.id }}/files" enctype="multipart/form-data">
+  {% include 'csrf.html' %}<label>Dateien oder Fotos auswählen<input type="file" name="files" accept=".pdf,.jpeg,.jpg,.png,.heic,.docx,.txt,image/*" multiple required></label><button class="secondary">Hochladen</button>
+</form>
+<form method="post" action="/tests/{{ test.id }}/files" enctype="multipart/form-data">
+  {% include 'csrf.html' %}<label>Foto aufnehmen<input type="file" name="files" accept="image/*" capture="environment" required></label><button class="secondary">Foto hochladen</button>
+</form>
+</div>
+{% endif %}
+{% if files %}<p><a class="button secondary" href="/tests/{{ test.id }}/unterlagen.zip">Alle Unterlagen als ZIP herunterladen</a></p>{% endif %}
+{% for file in files %}
+<article class="file-row">
+<div><a href="/tests/{{ test.id }}/files/{{ file.id }}"><strong>{{ file.name }}</strong></a>
+{% if file.result %}
+<ul class="page-status">{% for page in file.result %}<li class="{{ 'warn-text' if page.error else '' }}">Seite {{ page.number }} · D{{ file.id }}:S{{ page.number }} · {{ page.error or 'Gelesen' }}{% if page.text %} ({{ page.text|length }} Zeichen){% endif %}</li>{% endfor %}</ul>
+{% else %}<small>Wird beim Generieren verarbeitet.</small>{% endif %}
+</div>
+{% if not busy %}<form action="/tests/{{ test.id }}/files/{{ file.id }}/delete" method="post">{% include 'csrf.html' %}<button class="quiet danger">Entfernen</button></form>{% endif %}
+</article>
+{% endfor %}
+</section>
+<section class="panel" id="generierung">
+<h2>Generierung</h2>
+<p>Anbieter <strong>{{ provider_name }}</strong>. {% if provider_name == 'Lernnest Demo' %}Der Demo-Anbieter erstellt ein Beispielpaket zu Stoffgemischen.{% else %}Lernnest bündelt die Originale als ZIP. Der Anbieter liest die vorbereiteten Dokumente und Bilder, einschließlich Fotos und Scans. <a href="/ki-anmeldung">KI-Anmeldung öffnen</a>.{% endif %}</p>
+{% if job %}<p class="notice {{ 'warn' if job.error else '' }}" {% if busy %}data-job="/tests/{{ test.id }}/jobs/{{ job.id }}" data-status="{{ job.status }}"{% endif %}>{{ statuses[job.status] }}{% if job.error %} · {{ job.error }}{% endif %}</p>{% endif %}
+{% if busy %}<p>Du kannst die Seite verlassen. Die Verarbeitung läuft im Hintergrund.</p><a class="button secondary" href="/tests/{{ test.id }}/edit#generierung">Aktualisieren</a>
+{% else %}
+<form method="post" action="/tests/{{ test.id }}/generate" {% if package %}data-confirm="Vorhandenen Entwurf durch einen neu generierten Entwurf ersetzen?"{% endif %}>{% include 'csrf.html' %}
+<div class="form-grid"><label for="question_count">Fragen pro Schwierigkeitsstufe
+<input id="question_count" name="question_count" type="number" min="1" max="{{ max_questions }}" value="{{ default_questions }}" required>
+</label></div>
+<p>Die gewählte Zahl bestimmt auch die Länge eines Quiz. Für die Generierung gelten insgesamt 64 MiB und 40 Seiten oder Bilder.</p>
+<button class="primary" {% if not files %}disabled{% endif %}>{{ 'Erneut generieren' if job else 'Entwurf generieren' }}</button></form>
+{% endif %}
+</section>
+{% if package and not busy %}
+<section class="panel" id="entwurf">
+<h2>Lerninhalte prüfen</h2>
+<p>Speichere deine Änderungen am Entwurf. Das Kind sieht sie nach der Veröffentlichung.</p>
+<form action="/tests/{{ test.id }}/draft" method="post" data-editor>
+{% include 'csrf.html' %}
+<input type="hidden" name="draft" value="{{ package|tojson|forceescape }}">
+<h3>Themen</h3>
+{% for topic in package.topics %}
+{% set p = 'topics.' ~ loop.index0 %}
+<details class="editor-section"><summary>{{ topic.title }}</summary>
+<label>Thema <input data-path="{{ p }}.title" value="{{ topic.title }}" required></label>
+<label>Erklärung <textarea data-path="{{ p }}.explanation" required>{{ topic.explanation }}</textarea></label>
+{% for example in topic.examples %}<label>Beispiel {{ loop.index }} <textarea data-path="{{ p }}.examples.{{ loop.index0 }}" required>{{ example }}</textarea></label>{% endfor %}
+{% for term in topic.terms %}
+<label>Begriff <input data-path="{{ p }}.terms.{{ loop.index0 }}.term" value="{{ term.term }}" required></label>
+<label>Begriffserklärung <textarea data-path="{{ p }}.terms.{{ loop.index0 }}.meaning" required>{{ term.meaning }}</textarea></label>
+{% endfor %}
+<p class="source">Quellen {{ topic.sources|join(', ') }}</p>
+</details>
+{% endfor %}
+<h3>Fragenpools</h3>
+{% for level, label in levels.items() %}
+<details class="editor-section"><summary>{{ label }} · {{ package.pools[level]|length }} Fragen</summary>
+{% for q in package.pools[level] %}
+{% set p = 'pools.' ~ level ~ '.' ~ loop.index0 %}
+<div class="editor-question">
+<label>Frage {{ loop.index }} <textarea data-path="{{ p }}.prompt" required>{{ q.prompt }}</textarea></label>
+<label>Thema <select data-topic-path="{{ p }}.topic">{% for topic in package.topics %}<option value="{{ loop.index0 }}" {% if q.topic == topic.title %}selected{% endif %}>{{ topic.title }}</option>{% endfor %}</select></label>
+{% for option in q.options %}<label>Antwort {{ loop.index }} <input data-path="{{ p }}.options.{{ loop.index0 }}" value="{{ option }}" required></label>{% endfor %}
+<label>Richtige Antwort <select data-path="{{ p }}.correct" data-number>{% for option in q.options %}<option value="{{ loop.index0 }}" {% if loop.index0 == q.correct %}selected{% endif %}>Antwort {{ loop.index }}</option>{% endfor %}</select></label>
+<label>Rückmeldung <textarea data-path="{{ p }}.feedback" required>{{ q.feedback }}</textarea></label>
+<p class="source">Quellen {{ q.sources|join(', ') }}</p>
+</div>
+{% endfor %}
+</details>
+{% endfor %}
+<div class="actions"><button class="secondary">Entwurf speichern</button></div>
+</form>
+</section>
+<section class="panel publish-panel" id="veroeffentlichung"><h2>Veröffentlichung</h2><p>Das zugeordnete Kind erhält Zugriff auf den gespeicherten Stand des Lernpakets.</p>
+<form method="post" action="/tests/{{ test.id }}/publish" data-publish>{% include 'csrf.html' %}<button class="primary">{{ 'Erneut veröffentlichen' if test.published else 'Veröffentlichen' }}</button></form>
+</section>
+{% endif %}
+{% if not busy %}
+<details class="panel delete-panel"><summary>Lernpaket löschen</summary><p>Unterlagen, Entwürfe und alle Quizversuche dieses Pakets werden dauerhaft gelöscht.</p>
+<form method="post" action="/tests/{{ test.id }}/delete" data-confirm="Dieses Lernpaket samt Unterlagen und Versuchen dauerhaft löschen?">{% include 'csrf.html' %}<button class="secondary danger">Endgültig löschen</button></form></details>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,73 @@
+services:
+  web:
+    build:
+      context: .
+      target: web
+    environment:
+      ADMIN_EMAIL: ${ADMIN_MAIL:-${ADMIN_EMAIL:-}}
+      DEMO_MODE: "0"
+      AI_PROVIDER: ${KI_ANBIETER:-${AI_PROVIDER:-codex}}
+      ACCESS_ISSUER: ${CLOUDFLARE_TEAM_URL:-${ACCESS_ISSUER:-}}
+      ACCESS_AUD: ${CLOUDFLARE_APP_CODE:-${ACCESS_AUD:-}}
+      PUBLIC_ORIGIN: ${LERNSEITE_URL:-${PUBLIC_ORIGIN:-}}
+      CSRF_SECRET: ${FORMULAR_SCHLUESSEL:-${CSRF_SECRET:-}}
+      PROVIDER_TOKEN: ${KI_VERBINDUNGS_SCHLUESSEL:-${PROVIDER_TOKEN:-}}
+    volumes:
+      - lernnest-data:/data
+    networks: [ingress, generation]
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+
+  provider:
+    build:
+      context: .
+      target: provider-${KI_ANBIETER:-${AI_PROVIDER:-codex}}
+    environment:
+      PROVIDER_TOKEN: ${KI_VERBINDUNGS_SCHLUESSEL:-${PROVIDER_TOKEN:-}}
+      AI_PROVIDER: ${KI_ANBIETER:-${AI_PROVIDER:-codex}}
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_ABO_TOKEN:-${CLAUDE_CODE_OAUTH_TOKEN:-}}
+    volumes:
+      - cli-auth:/cli-auth
+    networks: [generation, provider-egress]
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    restart: unless-stopped
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.11.0
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-${TUNNEL_TOKEN:-}}
+    networks: [ingress]
+    depends_on:
+      web:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+
+networks:
+  ingress:
+  generation:
+    internal: true
+  provider-egress:
+
+volumes:
+  lernnest-data:
+  cli-auth:
+    name: ${COMPOSE_PROJECT_NAME:-lernnest}-${KI_ANBIETER:-${AI_PROVIDER:-codex}}-auth

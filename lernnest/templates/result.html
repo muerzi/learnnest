@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block crumb %}<span>›</span>{% if user.role == 'parent' %}<a href="/tests/{{ attempt.test_id }}/results">Ergebnisse</a>{% else %}<a href="/lernen/{{ attempt.test_id }}/quiz">Quiz</a>{% endif %}<span>›</span><span>Versuch</span>{% endblock %}
+{% block layout %}narrow{% endblock %}
+{% block content %}
+<header class="page-head"><p class="eyebrow"><span></span> {{ levels[attempt.level] }} · {{ attempt.submitted|time }}</p><h1>Quiz-Ergebnis</h1><p>{{ attempt.title }}</p></header>
+<section class="panel score-panel"><div class="score">{{ attempt.score }} <span>/ {{ questions|length }}</span></div><p>richtige Antworten</p>{% if user.role == 'child' %}<form method="post" action="/lernen/{{ attempt.test_id }}/quiz">{% include 'csrf.html' %}<button class="primary" name="level" value="{{ attempt.level }}">Noch einmal üben</button></form>{% endif %}</section>
+{% for q in questions %}
+{% set answer = answers[loop.index0] %}
+<section class="panel correction"><span class="pill {{ 'live' if answer == q.correct else 'pending' }}">{{ 'Richtig' if answer == q.correct else 'Falsch' }}</span><h2>{{ q.prompt }}</h2>
+<dl><dt>Gewählte Antwort</dt><dd>{{ q.options[answer] }}</dd><dt>Richtige Antwort</dt><dd>{{ q.options[q.correct] }}</dd></dl><p>{{ q.feedback }}</p></section>
+{% endfor %}
+{% endblock %}

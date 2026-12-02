@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block crumb %}<span>›</span><span>Lernen</span>{% endblock %}
+{% block layout %}narrow{% endblock %}
+{% block content %}
+<header class="page-head"><p class="eyebrow"><span></span> {{ test.subject }}</p><h1>{{ test.title }}</h1></header>
+<nav class="tabs" aria-label="Lernpaket"><a href="/lernen/{{ id }}" aria-current="page">Lernen</a><a href="/lernen/{{ id }}/quiz">Quiz</a></nav>
+{% for topic in test.package.topics %}
+<article class="panel lesson"><h2>{{ topic.title }}</h2><p>{{ topic.explanation }}</p>
+<div class="example"><h3>Beispiele</h3><ul>{% for example in topic.examples %}<li>{{ example }}</li>{% endfor %}</ul></div>
+<h3>Begriffe</h3><dl>{% for term in topic.terms %}<dt>{{ term.term }}</dt><dd>{{ term.meaning }}</dd>{% endfor %}</dl>
+</article>
+{% endfor %}
+<a class="button primary" href="/lernen/{{ id }}/quiz">Zum Quiz</a>
+{% endblock %}

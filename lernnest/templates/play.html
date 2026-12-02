@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block crumb %}<span>›</span><a href="/lernen/{{ attempt.test_id }}/quiz">Quiz</a>{% endblock %}
+{% block layout %}narrow{% endblock %}
+{% block content %}
+<header class="page-head"><p class="eyebrow"><span></span> {{ levels[attempt.level] }}</p><h1>{{ attempt.title }}</h1></header>
+<form method="post" data-quiz>
+{% include 'csrf.html' %}
+<div class="progress-label"><span>Beantwortet</span><output>0 von {{ questions|length }}</output></div><progress max="{{ questions|length }}" value="0" aria-label="Beantwortete Fragen"></progress>
+{% for question in questions %}
+{% set i = loop.index0 %}
+<fieldset class="panel question"><legend>Frage {{ loop.index }} von {{ questions|length }}</legend><h2 id="q{{ i }}">{{ question.prompt }}</h2>
+<div role="radiogroup" aria-labelledby="q{{ i }}">{% for option in question.options %}<label class="option"><input type="radio" name="q{{ i }}" value="{{ loop.index0 }}" required><span>{{ option }}</span></label>{% endfor %}</div>
+</fieldset>{% endfor %}
+<button class="primary">Quiz abgeben</button></form>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block layout %}narrow{% endblock %}
+{% block content %}
+<header class="page-head"><p class="eyebrow"><span></span> Administration</p><h1>Konten verwalten</h1></header>
+<section class="panel">
+  <h2>Konto anlegen</h2>
+  {% if error %}<p role="alert" class="notice warn">{{ error }}</p>{% endif %}
+  {% if created %}<p role="status" class="notice">Das Konto wurde angelegt.</p>{% endif %}
+  {% if not demo %}<p>Verwende die E-Mail-Adresse aus Cloudflare Access. Gib die Adresse dort ebenfalls für Lernnest frei.</p>{% endif %}
+  <form method="post" action="/konten">
+    {% include 'csrf.html' %}
+    <div class="form-grid">
+      <label>Name <input name="name" value="{{ values.name|default('') }}" maxlength="100" required></label>
+      <label>E-Mail <input type="email" name="email" value="{{ values.email|default('') }}" maxlength="254" required></label>
+      <div><label for="role">Rolle</label><select name="role" id="role">
+        <option value="parent"{% if values.role == 'parent' %} selected{% endif %}>Elternkonto</option>
+        <option value="child"{% if values.role == 'child' %} selected{% endif %}>Kinderkonto</option>
+      </select></div>
+      <div><label for="parent_email">Elternkonto für ein Kind</label><select name="parent_email" id="parent_email">
+        <option value="">Bitte auswählen</option>
+        {% for account in parents %}<option value="{{ account.email }}"{% if values.parent_email == account.email %} selected{% endif %}>{{ account.name }} · {{ account.email }}</option>{% endfor %}
+      </select></div>
+    </div>
+    <div class="actions"><button class="primary">Konto anlegen</button></div>
+  </form>
+</section>
+<section class="panel">
+  <h2>Vorhandene Konten</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Name</th><th>E-Mail</th><th>Rolle</th><th>Zugeordnetes Elternkonto</th></tr></thead>
+    <tbody>{% for account in accounts %}
+      <tr><td>{{ account.name }}</td><td>{{ account.email }}</td>
+      <td>{{ 'Admin · Elternkonto' if account.email == admin_email else ('Elternkonto' if account.role == 'parent' else 'Kinderkonto') }}</td>
+      <td>{% if account.parent %}{{ account.parent_name }} · {{ account.parent }}{% else %}–{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

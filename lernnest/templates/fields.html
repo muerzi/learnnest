@@ -1,0 +1,7 @@
+<div class="form-grid">
+  <label class="wide">Titel <input name="title" value="{{ test.title|default('') }}" maxlength="120" placeholder="z. B. Stoffe und Stoffgemische" required></label>
+  <label>Fach <input name="subject" value="{{ test.subject|default('') }}" maxlength="80" placeholder="z. B. Chemie" required></label>
+  <div><label for="child">Kind</label><select id="child" name="child" required><option value="">Kind auswählen</option>{% for child in children %}<option value="{{ child.email }}" {% if test.child == child.email %}selected{% endif %}>{{ child.name }}</option>{% endfor %}</select></div>
+  <label>Prüfungstermin <span>optional</span><input type="date" name="exam" value="{{ test.exam|default('') }}"></label>
+  <label>Schulstufe <span>optional</span><input name="grade" value="{{ test.grade|default('') }}" maxlength="30" placeholder="z. B. 7"></label>
+</div>

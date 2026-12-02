@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6ee">
+  <title>{{ title }} · Lernnest</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body class="{{ 'for-child' if user and user.role == 'child' else 'for-parent' }}">
+<a class="skip" href="#main">Zum Inhalt</a>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="Lernnest Startseite"><span class="nest" aria-hidden="true"><i></i><b></b></span>Lernnest<span class="brand-dot">.</span></a>
+    {% if user %}
+    <div class="workspace-label">{{ 'Elternbereich' if user.role == 'parent' else 'Kinderbereich' }}</div>
+    <nav aria-label="Hauptnavigation">
+      <a class="nav-link" href="/"><span class="nav-icon" aria-hidden="true">▤</span>{{ 'Lernpakete' if user.role == 'parent' else 'Meine Lernpakete' }}</a>
+      {% if user.role == 'parent' %}<a class="nav-link" href="/ki-anmeldung"><span class="nav-icon" aria-hidden="true">◈</span>KI-Anmeldung</a>{% endif %}
+      {% if admin %}<a class="nav-link" href="/konten"><span class="nav-icon" aria-hidden="true">♙</span>Konten</a>{% endif %}
+    </nav>
+    <div class="sidebar-bottom">
+      {% if demo %}
+      <div class="demo-picker">
+        <p>Demo-Konto wechseln</p>
+        <div class="demo-options">
+          {% for key, name in [('mara','Mara'),('lina','Lina'),('noah','Noah')] %}
+          <form method="post" action="/demo/{{ key }}">
+            {% include 'csrf.html' %}
+            <button type="submit" {% if user.name == name %}aria-current="true"{% endif %}>{{ name }}</button>
+          </form>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      <div class="profile"><span class="avatar">{{ user.name[0] }}</span><div><strong>{{ user.name }}</strong><small>{{ 'Elternkonto' if user.role == 'parent' else 'Kinderkonto' }}</small></div></div>
+    </div>
+    {% endif %}
+  </aside>
+  <div class="body">
+    <header class="topbar"><a href="/">Übersicht</a>{% block crumb %}{% endblock %}
+      {% if user and user.role == 'parent' %}<a class="mobile-account-link" href="/ki-anmeldung">KI-Anmeldung</a>{% endif %}
+      {% if admin %}<a class="mobile-account-link" href="/konten">Konten</a>{% endif %}
+      {% if demo %}<span class="demo-tag"><i></i> Demo-Modus</span>{% endif %}
+    </header>
+    <main id="main" class="main {% block layout %}{% endblock %}">
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">Lernnest · Lernen zu Hause</footer>
+  </div>
+</div>
+</body>
+</html>

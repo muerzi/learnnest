@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block crumb %}<span>›</span><a href="/tests/{{ test.id }}/edit">{{ test.title }}</a><span>›</span><span>Ergebnisse</span>{% endblock %}
+{% block content %}
+<header class="page-head"><p class="eyebrow"><span></span> {{ test.subject }}</p><h1>Ergebnisse</h1><p>{{ test.title }} · {{ attempts|length }} {{ 'Versuch' if attempts|length == 1 else 'Versuche' }}</p></header>
+<div class="metrics">{% for level, m in metrics.items() %}
+<section class="panel"><h2>{{ levels[level] }}</h2><p>{{ m.count }} {{ 'Versuch' if m.count == 1 else 'Versuche' }}</p>
+<dl><dt>Letztes Ergebnis</dt><dd>{{ m.last.score ~ ' / ' ~ m.last.total if m.last else '–' }}</dd><dt>Bestes Ergebnis</dt><dd>{{ m.best.score ~ ' / ' ~ m.best.total if m.best else '–' }}</dd></dl></section>
+{% endfor %}</div>
+{% if repeated %}<section class="panel"><h2>Hier lohnt sich weiteres Üben</h2><ul class="history">{% for topic, count in repeated %}<li><strong>{{ topic }}</strong><span>{{ count }} falsche Antworten</span></li>{% endfor %}</ul></section>{% endif %}
+<section class="panel"><h2>Verlauf</h2>
+{% if attempts %}<div class="table-wrap"><table><thead><tr><th>Datum</th><th>Kind</th><th>Stufe</th><th>Punktzahl</th><th>Details</th></tr></thead><tbody>
+{% for row in attempts %}<tr><td>{{ row.submitted|time }}</td><td>{{ row.child_name }}</td><td>{{ levels[row.level] }}</td><td>{{ row.score }} / {{ row.total }}</td><td><a href="/versuche/{{ row.id }}">Ansehen</a></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p>Noch keine abgeschlossenen Quizversuche.</p>{% endif %}</section>
+{% endblock %}

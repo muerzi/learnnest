@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block layout %}dashboard{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow"><span></span> Elternübersicht</p>
+    <h1>Hallo, {{ user.name }}!</h1>
+    <p>Erstelle Lernpakete aus Schulunterlagen und behalte den Lernfortschritt deiner Kinder im Blick.</p>
+    <a class="button primary" href="/tests/new"><span aria-hidden="true">＋</span> Lernpaket erstellen</a>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+    <div class="spark spark-a">✦</div><div class="spark spark-b">✧</div><div class="spark spark-c">✦</div>
+    <div class="flashcard flash-back"><div></div></div>
+    <div class="flashcard flash-front"><div class="book"><i></i><i></i></div><b></b><b></b></div>
+  </div>
+</section>
+<div class="dashboard-grid">
+  <section class="packages">
+    <div class="section-head"><div><h2>Deine Lernpakete</h2><p>Unterlagen, Lerninhalte und Quiz-Ergebnisse an einem Ort.</p></div><span class="count">{{ rows|length }}</span></div>
+    {% for row in rows %}
+    <article class="package-card">
+      <div class="package-top"><span class="tile-icon" aria-hidden="true">{{ '⚗' if row.subject|lower == 'chemie' else '▤' }}</span>
+        <div class="package-title"><p class="subject">{{ row.subject }}</p><h3><a href="/tests/{{ row.id }}/edit">{{ row.title }}</a></h3></div>
+        <span class="pill {{ 'live' if row.published else 'pending' }}">{{ 'Veröffentlicht' if row.published else 'Entwurf' }}</span>
+      </div>
+      <dl class="card-meta">
+        <div><dt>Kind</dt><dd>{{ row.child_name }}</dd></div>
+        <div><dt>Prüfung</dt><dd>{{ row.exam|date or '–' }}</dd></div>
+        <div><dt>Quizversuche</dt><dd>{{ row.attempt_count }}</dd></div>
+      </dl>
+      <div class="card-actions">
+        <a class="button secondary" href="/tests/{{ row.id }}/edit">Bearbeiten</a>
+        <a class="button quiet" href="/tests/{{ row.id }}/results">Ergebnisse ansehen</a>
+        {% if row.draft and (not row.published or row.unpublished_changes) and row.job_status not in ['queued','running'] %}<a class="button quiet" href="/tests/{{ row.id }}/edit#veroeffentlichung">Veröffentlichen</a>{% endif %}
+        {% if row.job_status and row.job_status != 'done' %}<small>{{ statuses[row.job_status] }}</small>{% endif %}
+      </div>
+    </article>
+    {% else %}
+    <div class="empty"><h3>Noch keine Lernpakete</h3><p>Lege ein Paket an, um Schulunterlagen hochzuladen.</p></div>
+    {% endfor %}
+  </section>
+  <section class="family panel">
+    <div class="section-head"><div><h2>Deine Kinder</h2><p>Zugeordnete Kinderkonten</p></div></div>
+    {% for child in children %}
+    <div class="family-row"><span class="avatar avatar-{{ loop.index % 2 }}">{{ child.name[0] }}</span><div><strong>{{ child.name }}</strong><small>{{ rows|selectattr('child','equalto',child.email)|list|length }} Lernpaket{% if rows|selectattr('child','equalto',child.email)|list|length != 1 %}e{% endif %}</small></div></div>
+    {% else %}<p>Noch kein Kind zugeordnet.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

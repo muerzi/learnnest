@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block crumb %}<span>›</span><span>KI-Anmeldung</span>{% endblock %}
+{% block layout %}narrow{% endblock %}
+{% block content %}
+<header class="page-head"><p class="eyebrow"><span></span> Elternbereich</p><h1>KI-Anmeldung</h1></header>
+<section class="panel">
+  <h2>{{ provider_name }}</h2>
+  {% if demo %}
+  <p>In der Demo kannst du Entwürfe mit Beispieldaten generieren. Eine Anmeldung ist dafür nicht nötig.</p>
+  {% else %}
+  <p>Verbinde dein Abo, um Entwürfe aus deinen Lernunterlagen zu erstellen. Den KI-Anbieter stellst du in der Server-Konfiguration ein.</p>
+  {% if error %}<p role="alert" class="notice warn">{{ error }}</p>{% endif %}
+  {% if login.status == 'connected' %}
+    <p role="status" class="notice">{{ 'Der auf dem Server eingerichtete Zugang ist verfügbar.' if login.shared else 'Dein Abo ist verbunden.' }}</p>
+  {% elif login.status == 'failed' %}
+    <p role="alert" class="notice warn">Die Anmeldung ist fehlgeschlagen oder abgelaufen. Starte sie erneut. Für Codex muss die Gerätecode-Anmeldung in deinen ChatGPT-Sicherheitseinstellungen aktiviert sein.</p>
+  {% endif %}
+  {% if login.status == 'waiting' %}
+    {% if login.url %}
+      <p><a class="button primary" href="{{ login.url }}" target="_blank" rel="noopener noreferrer">Anbieter im neuen Tab öffnen</a></p>
+      {% if login.code %}
+        <p>Gib beim Anbieter diesen Gerätecode ein: <strong><code>{{ login.code }}</code></strong></p>
+      {% elif login.accepts_code %}
+        <p>Melde dich beim Anbieter an und füge den angezeigten Einmalcode hier ein.</p>
+        <form method="post" action="/ki-anmeldung/code" autocomplete="off">
+          {% include 'csrf.html' %}
+          <div class="form-grid"><label for="code">Claude-Anmeldecode
+            <input id="code" name="code" type="password" maxlength="2048" required autocomplete="off">
+          </label></div>
+          <div class="actions"><button class="primary">Anmeldecode bestätigen</button></div>
+        </form>
+      {% endif %}
+    {% else %}
+      <p>Die Anmeldung wird vorbereitet.</p>
+    {% endif %}
+    <p><a class="button secondary" href="/ki-anmeldung">Status aktualisieren</a></p>
+  {% else %}
+    <form method="post" action="/ki-anmeldung">
+      {% include 'csrf.html' %}
+      <button class="primary">{{ 'Mit meinem Abo anmelden' if login.shared or login.status != 'connected' else 'Erneut anmelden' }}</button>
+    </form>
+  {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block crumb %}<span>›</span><span>Quiz</span>{% endblock %}
+{% block layout %}narrow{% endblock %}
+{% block content %}
+<header class="page-head"><p class="eyebrow"><span></span> {{ test.subject }}</p><h1>{{ test.title }}</h1></header>
+<nav class="tabs" aria-label="Lernpaket"><a href="/lernen/{{ id }}">Lernen</a><a href="/lernen/{{ id }}/quiz" aria-current="page">Quiz</a></nav>
+<section class="panel"><h2>Wähle deine Schwierigkeit</h2>
+<div class="levels">{% for level, description in [('leicht','Begriffe und Grundwissen'),('mittel','Vergleichen und anwenden'),('schwer','Übertragen und begründen')] %}
+<form method="post">{% include 'csrf.html' %}<button class="level" name="level" value="{{ level }}"><strong>{{ levels[level] }}</strong><span>{{ description }}</span></button></form>
+{% endfor %}</div></section>
+{% if history %}<section class="panel"><h2>Deine Versuche</h2><ul class="history">{% for row in history %}<li><a href="/versuche/{{ row.id }}">{{ row.submitted|time }} · {{ levels[row.level] }}</a><strong>{{ row.score }} / {{ row.total }}</strong></li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

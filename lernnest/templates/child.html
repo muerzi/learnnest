@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero kid-hero"><div class="hero-copy"><p class="eyebrow"><span></span> Kinderbereich</p><h1>Hallo, {{ user.name }}!</h1><p>Was möchtest du heute lernen?</p></div>
+<div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="spark spark-a">✦</div><div class="flashcard flash-back"></div><div class="flashcard flash-front"><div class="book"><i></i><i></i></div></div></div>
+</section>
+<div class="section-head"><h2>Meine Lernpakete</h2></div>
+<div class="child-grid">{% for test in rows %}<article class="package-card"><div class="package-top"><span class="tile-icon" aria-hidden="true">▤</span><div class="package-title"><p class="subject">{{ test.subject }}</p><h3>{{ test.title }}</h3>{% if test.exam %}<small>Prüfung am {{ test.exam|date }}</small>{% endif %}</div></div>
+<div class="card-actions"><a class="button primary" href="/lernen/{{ test.id }}">Lernen</a><a class="button secondary" href="/lernen/{{ test.id }}/quiz">Quiz</a></div></article>
+{% else %}<div class="empty"><h3>Noch keine Lernpakete</h3><p>Sobald ein Paket veröffentlicht ist, findest du es hier.</p></div>{% endfor %}</div>
+{% endblock %}

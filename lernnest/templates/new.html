@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block crumb %}<span>›</span><span>Neues Lernpaket</span>{% endblock %}
+{% block layout %}narrow{% endblock %}
+{% block content %}
+<header class="page-head"><p class="eyebrow"><span></span> Elternbereich</p><h1>Lernpaket erstellen</h1><p>Lege die Eckdaten an. Danach kannst du Schulunterlagen hinzufügen.</p></header>
+<section class="panel"><h2>Eckdaten</h2><form method="post">{% include 'csrf.html' %}{% include 'fields.html' %}
+<div class="actions"><button class="primary">Lernpaket anlegen</button><a class="button quiet" href="/">Abbrechen</a></div></form></section>
+{% endblock %}
