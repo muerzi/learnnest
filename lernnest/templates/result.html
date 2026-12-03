@@ -7,6 +7,15 @@
 {% for q in questions %}
 {% set answer = answers[loop.index0] %}
 <section class="panel correction"><span class="pill {{ 'live' if answer == q.correct else 'pending' }}">{{ 'Richtig' if answer == q.correct else 'Falsch' }}</span><h2>{{ q.prompt }}</h2>
-<dl><dt>Gewählte Antwort</dt><dd>{{ q.options[answer] }}</dd><dt>Richtige Antwort</dt><dd>{{ q.options[q.correct] }}</dd></dl><p>{{ q.feedback }}</p></section>
+<dl><dt>Gewählte Antwort</dt><dd>{{ q.options[answer] }}</dd><dt>Richtige Antwort</dt><dd>{{ q.options[q.correct] }}</dd></dl>
+{% if answer != q.correct %}
+<details>
+  <summary class="button secondary">Erklär es mir</summary>
+  <p class="quiz-explanation">{{ q.feedback }}</p>
+</details>
+{% else %}
+<p>{{ q.feedback }}</p>
+{% endif %}
+</section>
 {% endfor %}
 {% endblock %}

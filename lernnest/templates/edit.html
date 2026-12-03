@@ -75,7 +75,7 @@
 <label>Thema <select data-topic-path="{{ p }}.topic">{% for topic in package.topics %}<option value="{{ loop.index0 }}" {% if q.topic == topic.title %}selected{% endif %}>{{ topic.title }}</option>{% endfor %}</select></label>
 {% for option in q.options %}<label>Antwort {{ loop.index }} <input data-path="{{ p }}.options.{{ loop.index0 }}" value="{{ option }}" required></label>{% endfor %}
 <label>Richtige Antwort <select data-path="{{ p }}.correct" data-number>{% for option in q.options %}<option value="{{ loop.index0 }}" {% if loop.index0 == q.correct %}selected{% endif %}>Antwort {{ loop.index }}</option>{% endfor %}</select></label>
-<label>Rückmeldung <textarea data-path="{{ p }}.feedback" required>{{ q.feedback }}</textarea></label>
+<label>Kurze Erklärung zur richtigen Antwort <textarea data-path="{{ p }}.feedback" required>{{ q.feedback }}</textarea></label>
 <p class="source">Quellen {{ q.sources|join(', ') }}</p>
 </div>
 {% endfor %}

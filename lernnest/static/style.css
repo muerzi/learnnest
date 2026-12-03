@@ -178,6 +178,7 @@ progress::-webkit-progress-value { background: #478671; border-radius: 20px; }
 .score { font: 500 clamp(2.7rem, 6vw, 4.7rem)/1 Georgia, serif; }
 .score span { color: var(--muted); font-size: .62em; }
 .correction .pill { margin-bottom: 9px; }
+.quiz-explanation { white-space: pre-line; overflow-wrap: anywhere; }
 .metrics dt { color: var(--muted); font-size: .84rem; }
 .metrics dd { font-weight: 700; margin-bottom: 8px; }
 .history { list-style: none; padding: 0; margin: 0; }

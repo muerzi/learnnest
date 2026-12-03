@@ -87,16 +87,16 @@ def demo_package(sources=None):
     ]
     content = {
         "leicht": [
-            (0, "Welches Gemisch ist eine Lösung?", ["Salzwasser", "Sand in Wasser", "Kiesel in Wasser"], 0, "Das Salz verteilt sich gleichmäßig im Wasser."),
-            (1, "Was bleibt beim Filtrieren von Sandwasser im Filter?", ["Wasser", "Sand", "Luft"], 1, "Die Sandkörner sind zu groß für die Poren des Papierfilters."),
+            (0, "Welches Gemisch ist eine Lösung?", ["Salzwasser", "Sand in Wasser", "Kiesel in Wasser"], 0, "Das Salz löst sich auf und verteilt sich gleichmäßig im Wasser.\nDarum ist das Salzwasser überall gleich zusammengesetzt und heißt Lösung."),
+            (1, "Was bleibt beim Filtrieren von Sandwasser im Filter?", ["Wasser", "Sand", "Luft"], 1, "Die Sandkörner sind zu groß für die kleinen Öffnungen im Papierfilter.\nDas Wasser fließt durch den Filter und der Sand bleibt zurück."),
         ],
         "mittel": [
-            (1, "Du hast Sand und Wasser gemischt. Wie gewinnst du den Sand zurück?", ["Umrühren", "Salz hinzufügen", "Filtrieren"], 2, "Ein Papierfilter hält die Sandkörner zurück."),
-            (0, "Zwei Gläser enthalten Salz- und Sandwasser. Wo kannst du Körner sehen?", ["Im Sandwasser", "Im Salzwasser", "In beiden Gläsern"], 0, "Sand bleibt als sichtbare Körner im Wasser."),
+            (1, "Du hast Sand und Wasser gemischt. Wie gewinnst du den Sand zurück?", ["Umrühren", "Salz hinzufügen", "Filtrieren"], 2, "Ein Papierfilter hält die Sandkörner zurück und lässt das Wasser durch.\nSo kannst du den Sand aus dem Filter nehmen."),
+            (0, "Zwei Gläser enthalten Salz- und Sandwasser. Wo kannst du Körner sehen?", ["Im Sandwasser", "Im Salzwasser", "In beiden Gläsern"], 0, "Sand löst sich nicht auf und bleibt als sichtbare Körner im Wasser.\nDas Salz löst sich auf und ist daher nicht mehr als Körner zu sehen."),
         ],
         "schwer": [
-            (1, "Du filterst klares Salzwasser. Warum schmeckt das Wasser danach immer noch salzig?", ["Der Filter fügt Salz hinzu", "Gelöste Teilchen gelangen durch den Filter", "Das Wasser verdunstet sofort"], 1, "Die gelösten Teilchen sind klein genug, um mit dem Wasser durch den Filter zu gehen."),
-            (0, "Zucker löst sich in Wasser. Wie kannst du ihn aus der Lösung zurückgewinnen?", ["Mit einem Sieb", "Mit einem Papierfilter", "Das Wasser langsam verdunsten lassen"], 2, "Beim Verdunsten verlässt das Wasser das Gefäß. Der Zucker bleibt zurück."),
+            (1, "Du filterst klares Salzwasser. Warum schmeckt das Wasser danach immer noch salzig?", ["Der Filter fügt Salz hinzu", "Gelöste Teilchen gelangen durch den Filter", "Das Wasser verdunstet sofort"], 1, "Die gelösten Salzteilchen sind klein genug, um mit dem Wasser durch den Filter zu fließen.\nDarum ist im gefilterten Wasser weiterhin Salz gelöst."),
+            (0, "Zucker löst sich in Wasser. Wie kannst du ihn aus der Lösung zurückgewinnen?", ["Mit einem Sieb", "Mit einem Papierfilter", "Das Wasser langsam verdunsten lassen"], 2, "Beim Verdunsten geht das Wasser als Wasserdampf in die Luft über.\nDer Zucker bleibt im Gefäß zurück und kann Kristalle bilden."),
         ],
     }
     return Package.model_validate(dict(topics=topics, pools={
