@@ -39,10 +39,15 @@ für Demo und Produktion getrennte Datenbanken.
 1. Lege in Cloudflare Zero Trust einen Tunnel und eine **Self-hosted Access
    Application** für den gewünschten Hostnamen an. Erstelle eine Allow-Policy
    für die E-Mail-Adressen der Eltern und Kinder. Kopiere Team-URL und
-   Application Audience (AUD) aus Zero Trust. Verwende den Public Hostname
+   Application Audience (AUD) aus Zero Trust. Den Teamnamen für
+   `CLOUDFLARE_TEAM_URL` findest du im Cloudflare-Dashboard unter
+   **Protect & connect → Zero Trust → Settings**. Verwende den Public Hostname
    auch als `LERNSEITE_URL`, etwa `https://lernen.example.org`.
-2. Route den Public Hostname im Tunnel auf `http://web:8000`. Verwende den
-   Token des Tunnels in `CLOUDFLARE_TUNNEL_TOKEN`. Die Compose-Dienste veröffentlichen
+   Den **Application Audience (AUD) Tag** für `CLOUDFLARE_APP_CODE` findest du
+   unter **Protect & connect → Zero Trust → Access Controls → Applications → [deine Anwendung] → Additional settings → AUD tag**.
+2. Route den Public Hostname im Tunnel auf `http://web:8000`. Öffne **Protect & connect → Networking → Tunnels → [dein Tunnel]**
+   und kopiere rechts den Wert unter **Tunnel token** in `CLOUDFLARE_TUNNEL_TOKEN`.
+   Die Compose-Dienste veröffentlichen
    keine Host-Ports. Der Tunnel nutzt ausgehende Verbindungen.
 3. Öffne im Terminal den Lernnest-Ordner und lege die Konfigurationsdatei an.
 

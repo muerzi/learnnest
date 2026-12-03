@@ -1,0 +1,7 @@
+*
+!requirements.txt
+!lernnest/
+!lernnest/**
+**/__pycache__/
+!scripts/
+!scripts/install-cli.py
